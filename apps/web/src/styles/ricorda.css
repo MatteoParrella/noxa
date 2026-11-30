@@ -1137,3 +1137,53 @@
   font-size: 0.75rem;
   color: var(--colore-testo-secondario);
 }
+
+/* ---------- iterazione 13: i tuoi locali sulla mappa ---------- */
+.ri-link-locali {
+  display: flex;
+  align-items: center;
+  gap: var(--spazio-3);
+  min-height: 56px;
+  border-bottom: 1px solid var(--colore-linea);
+  color: var(--colore-testo-primario);
+  text-decoration: none;
+}
+.ri-link-locali > .ico:first-child {
+  color: var(--colore-accento-testo);
+}
+.ri-link-locali > .ri-privato {
+  margin-left: auto;
+}
+.ri-link-locali > .ico:last-child {
+  color: var(--colore-testo-secondario);
+}
+.ri-mappa {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: min(60dvh, 440px);
+  min-height: 320px;
+  overflow: hidden;
+  border-radius: var(--raggio-3);
+}
+.ri-mappa > .mappa {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+.ri-mappa-spenta {
+  min-height: 240px;
+}
+.ri-locale {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: var(--spazio-2) 0;
+  border-bottom: 1px solid var(--colore-linea);
+}
+.ri-locale[aria-current='true'] .ri-locale-nome {
+  color: var(--colore-accento-testo);
+}
+.ri-locale-nome {
+  font-weight: var(--tipo-peso-medio);
+}

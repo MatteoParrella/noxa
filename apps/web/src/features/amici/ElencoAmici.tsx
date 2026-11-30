@@ -90,7 +90,16 @@ export function ElencoAmici() {
       {risposta.isError && <Avviso tipo="errore">{testi.erroreAzione}</Avviso>}
 
       {vuoto && (
-        <ElencoVuoto icona={UserPlus} titolo={testi.vuoto.titolo}>
+        <ElencoVuoto
+          icona={UserPlus}
+          titolo={testi.vuoto.titolo}
+          azione={
+            <Link className="btn btn-principale" href="/amici/codice/">
+              <Icona icona={QrCode} />
+              {testi.vuoto.azione}
+            </Link>
+          }
+        >
           {testi.vuoto.testo}
         </ElencoVuoto>
       )}

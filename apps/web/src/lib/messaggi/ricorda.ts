@@ -15,7 +15,9 @@ export const ricorda = {
     serate,
     vuoto: {
       titolo: 'Il tuo diario è vuoto',
-      testo: 'Quando torni da una serata, annotala qui: la vedi solo tu.',
+      testo:
+        'Dopo una serata trovata su Noxa, aprila e tocca «Ero a questo evento»: data e locale si compilano da soli. Oppure aggiungila a mano. La vedi solo tu.',
+      azione: 'Trova una serata',
     },
     errore: {
       titolo: 'Il diario non si è caricato',
@@ -27,6 +29,32 @@ export const ricorda = {
     voto: (voto: number) => `${voto}/5`,
     votoLettura: (voto: number) => `Voto ${voto} su 5`,
     apri: (titolo: string, data: string) => `${titolo}, ${data}`,
+  },
+  /** Mappa dei tuoi locali (iterazione 13): solo il titolare, con l'elenco come alternativa. */
+  locali: {
+    titolo: 'I tuoi locali',
+    sottotitolo: 'Ricorda',
+    riga: 'I tuoi locali sulla mappa',
+    rigaDettaglio: (n: number) => (n === 1 ? '1 locale' : `${n} locali`),
+    spiegazione:
+      'I locali delle serate del tuo diario. Le serate scritte a mano senza un locale di Noxa non sono sulla mappa. Lo vedi solo tu.',
+    etichettaMappa: 'Mappa dei tuoi locali',
+    segnaposto: (nome: string, n: number) => `${nome}, ${serate(n)}`,
+    elenco: 'Elenco dei locali',
+    voce: (n: number, ultima: string) => `${serate(n)} · l’ultima ${ultima}`,
+    vuoto: {
+      titolo: 'Ancora nessun locale',
+      testo: 'Quando annoti una serata in un locale di Noxa, lo trovi qui sulla mappa.',
+    },
+    errore: {
+      titolo: 'I tuoi locali non si sono caricati',
+      testo: 'Il diario è al sicuro. Riprova tra un attimo.',
+    },
+    offline: {
+      titolo: 'La mappa serve la rete',
+      testo: 'Sei offline: l’elenco dei locali torna con la connessione.',
+    },
+    mostraElenco: 'Vai all’elenco',
   },
   sincronizzazione: {
     badge: 'Da sincronizzare',

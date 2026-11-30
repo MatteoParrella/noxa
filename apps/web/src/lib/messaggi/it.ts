@@ -307,6 +307,16 @@ export const messaggi = {
     ],
   },
 
+  /** «Aggiungi al calendario» (iterazione 13): file .ics generato sul dispositivo. */
+  calendario: {
+    aggiungi: 'Aggiungi al calendario',
+    scaricato: 'File scaricato: aprilo per aggiungere la serata al calendario',
+    errore: 'Non siamo riusciti a creare il file. Riprova.',
+    descrizioneEvento: (url: string) => `La serata su Noxa: ${url}`,
+    serataGruppo: 'Serata di gruppo',
+    descrizioneSerata: (url: string) => `Chi viene e i dettagli sono su Noxa: ${url}`,
+  },
+
   /** Preferenze di Scopri (iterazione 13): generi sul server, comune solo sul dispositivo. */
   preferenze: {
     ingresso: {
@@ -403,7 +413,9 @@ export const messaggi = {
     },
     vuoto: {
       titolo: 'Non hai ancora amici su Noxa',
-      testo: 'Cercali per username o mostra il tuo codice a chi è con te.',
+      testo:
+        'Il modo più veloce: mostra il tuo codice a chi è con te. Lo inquadra con la sua app e ti manda la richiesta, che accetti tu.',
+      azione: 'Mostra il tuo codice',
     },
     richieste: 'Richieste',
     inviate: 'Inviate da te',
@@ -597,7 +609,8 @@ export const messaggi = {
     weekendPagina: {
       titolo: 'Il weekend di Noxa',
       sottotitolo: 'Scopri',
-      perTe: 'Scelte tra le serate che puoi vedere: prima i tuoi generi, poi quelle con i tuoi amici, al massimo due per locale.',
+      perTe:
+        'Scelte tra le serate che puoi vedere: prima i tuoi generi, poi quelle con i tuoi amici, al massimo due per locale.',
       senzaGeneri:
         'Scelte tra le serate che puoi vedere: prima quelle con i tuoi amici, al massimo due per locale. Con i tuoi generi la scelta è più tua.',
       scegliGeneri: 'Scegli i generi',
@@ -607,7 +620,8 @@ export const messaggi = {
         testo: 'I locali pubblicano spesso a metà settimana. Riguarda giovedì.',
       },
       notifica: 'Avvisami il giovedì alle 18',
-      notificaAiuto: 'Una sola notifica a settimana, con le serate del weekend. Puoi spegnerla quando vuoi.',
+      notificaAiuto:
+        'Una sola notifica a settimana, con le serate del weekend. Puoi spegnerla quando vuoi.',
       notificaAttivata: 'Ti avvisiamo giovedì alle 18',
       notificaSpenta: 'Notifica del weekend spenta',
       notificaErrore: 'Non siamo riusciti a salvare. Riprova.',
