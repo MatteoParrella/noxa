@@ -133,3 +133,23 @@ export async function aggiornaRiepilogo(): Promise<DatiRiepilogo | null> {
   if (error) throw converti(error);
   return valida(SchemaDatiRiepilogo.nullable(), data);
 }
+
+const SchemaLocaleDiario = z.object({
+  locale_id: z.uuid(),
+  nome: z.string(),
+  comune: z.string(),
+  lat: z.number(),
+  lon: z.number(),
+  serate: z.number().int(),
+  ultima_serata: z.string(),
+});
+export type LocaleDiario = z.infer<typeof SchemaLocaleDiario>;
+
+/** Locali delle proprie serate (iterazione 13): la RLS del diario li limita al titolare. */
+export async function leggiMieiLocali(): Promise<LocaleDiario[]> {
+  const { data, error } = await supabase().rpc('miei_locali_diario');
+  if (error) throw converti(error);
+  const esito = z.array(SchemaLocaleDiario).safeParse(data);
+  if (!esito.success) throw converti(esito.error);
+  return esito.data;
+}

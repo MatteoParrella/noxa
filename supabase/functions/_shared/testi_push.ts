@@ -37,6 +37,11 @@ const PER_TIPO: Record<string, TestoPush> = {
   ritorno_arrivato: { titolo: 'Un amico è rientrato sano e salvo', testo: 'Il ritorno sicuro è concluso.' },
   badge_ottenuto: { titolo: 'Hai un nuovo badge in Ricorda', testo: 'Apri Noxa per vederlo.' },
   riepilogo_pronto: { titolo: 'Il tuo riepilogo dell’anno è pronto', testo: 'Apri Noxa per vederlo.' },
+  // Iterazione 13: facoltativa, il giovedì, senza nomi né numeri di amici (R-43).
+  weekend_pronto: {
+    titolo: 'Il weekend di Noxa',
+    testo: 'Le serate da venerdì a domenica, scelte per i tuoi generi.',
+  },
 };
 
 const PER_ESITO: Record<string, TestoPush> = {

@@ -174,6 +174,7 @@ describe('Testi sulla schermata di blocco (F-22)', () => {
     'rimozione_gruppo',
     'badge_ottenuto',
     'riepilogo_pronto',
+    'weekend_pronto',
   ];
   // Dati come quelli delle notifiche, con nomi e testi che non devono mai uscire.
   const dati = {

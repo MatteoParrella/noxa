@@ -5,6 +5,7 @@ import {
   Award,
   Bell,
   CalendarClock,
+  CalendarDays,
   CalendarPlus,
   Home,
   MapPin,
@@ -58,6 +59,7 @@ const ICONE: Record<TipoNotifica, LucideIcon> = {
   rimozione_gruppo: UserMinus,
   badge_ottenuto: Award,
   riepilogo_pronto: Sparkles,
+  weekend_pronto: CalendarDays,
 };
 
 function formattaOrario(iso: string): string {

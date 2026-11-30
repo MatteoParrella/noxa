@@ -749,6 +749,7 @@ export type Database = {
           inizio: string;
           locale_id: string;
           prezzo_min_centesimi: number | null;
+          pubblicato_il: string | null;
           riferimenti_alcol: boolean;
           stato: Database['public']['Enums']['stato_evento'];
           titolo: string;
@@ -771,6 +772,7 @@ export type Database = {
           inizio: string;
           locale_id: string;
           prezzo_min_centesimi?: number | null;
+          pubblicato_il?: string | null;
           riferimenti_alcol?: boolean;
           stato?: Database['public']['Enums']['stato_evento'];
           titolo: string;
@@ -792,6 +794,7 @@ export type Database = {
           inizio?: string;
           locale_id?: string;
           prezzo_min_centesimi?: number | null;
+          pubblicato_il?: string | null;
           riferimenti_alcol?: boolean;
           stato?: Database['public']['Enums']['stato_evento'];
           titolo?: string;
@@ -1496,6 +1499,8 @@ export type Database = {
           checkin_abilitato: boolean;
           creato_il: string;
           data_nascita: string;
+          generi_preferiti: string[];
+          notifica_weekend: boolean;
           notifiche_push_abilitate: boolean;
           onboarding_completato_il: string | null;
           partecipazioni_visibili: boolean;
@@ -1507,6 +1512,8 @@ export type Database = {
           checkin_abilitato?: boolean;
           creato_il?: string;
           data_nascita: string;
+          generi_preferiti?: string[];
+          notifica_weekend?: boolean;
           notifiche_push_abilitate?: boolean;
           onboarding_completato_il?: string | null;
           partecipazioni_visibili?: boolean;
@@ -1517,6 +1524,8 @@ export type Database = {
           checkin_abilitato?: boolean;
           creato_il?: string;
           data_nascita?: string;
+          generi_preferiti?: string[];
+          notifica_weekend?: boolean;
           notifiche_push_abilitate?: boolean;
           onboarding_completato_il?: string | null;
           partecipazioni_visibili?: boolean;
@@ -2180,6 +2189,7 @@ export type Database = {
           locale_nome: string;
           mia_partecipazione: Database['public']['Enums']['stato_partecipazione_evento'];
           prezzo_min_centesimi: number;
+          pubblicato_il: string;
           stato: Database['public']['Enums']['stato_evento'];
           titolo: string;
         }[];
@@ -2603,6 +2613,18 @@ export type Database = {
           nome: string;
           primi: Json;
           prossima: Json;
+        }[];
+      };
+      miei_locali_diario: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          comune: string;
+          lat: number;
+          locale_id: string;
+          lon: number;
+          nome: string;
+          serate: number;
+          ultima_serata: string;
         }[];
       };
       mio_account: { Args: Record<PropertyKey, never>; Returns: Json };

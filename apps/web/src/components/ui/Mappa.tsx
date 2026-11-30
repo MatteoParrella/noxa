@@ -36,6 +36,8 @@ type Props = {
   onAreaVuota?: (vuota: boolean) => void;
   /** Azione per tornare all'elenco, l'alternativa accessibile della mappa. */
   onVaiAllElenco?: () => void;
+  /** Nome del segnaposto per i lettori di schermo; di base "Officina Lambro, 2 eventi". */
+  nomeLuogo?: (nome: string, numero: number) => string;
   /** Elementi sopra la mappa (pulsanti, avvisi). */
   children?: ReactNode;
 };
@@ -76,6 +78,7 @@ export function Mappa({
   onSeleziona,
   onAreaVuota,
   onVaiAllElenco,
+  nomeLuogo = messaggi.scopri.mappaVista.locale,
   children,
 }: Props) {
   const testi = messaggi.scopri.mappaVista;
@@ -85,9 +88,9 @@ export function Mappa({
   const [stato, setStato] = useState<Stato>('caricamento');
 
   // Valori più recenti letti dai gestori degli eventi della mappa, creati una volta sola.
-  const attuali = useRef({ luoghi, selezionato, onSeleziona, onAreaVuota });
+  const attuali = useRef({ luoghi, selezionato, onSeleziona, onAreaVuota, nomeLuogo });
   useEffect(() => {
-    attuali.current = { luoghi, selezionato, onSeleziona, onAreaVuota };
+    attuali.current = { luoghi, selezionato, onSeleziona, onAreaVuota, nomeLuogo };
   });
 
   useEffect(() => {
@@ -173,7 +176,7 @@ export function Mappa({
         pulsante.type = 'button';
         pulsante.className = 'marker-locale';
         pulsante.dataset.locale = id;
-        pulsante.setAttribute('aria-label', testi.locale(nome, eventi));
+        pulsante.setAttribute('aria-label', attuali.current.nomeLuogo(nome, eventi));
         const numero = document.createElement('span');
         numero.className = 'n';
         numero.setAttribute('aria-hidden', 'true');

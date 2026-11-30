@@ -6,6 +6,7 @@ import {
   serataInCorso,
   type DataCalendario,
 } from '@/lib/date';
+import { leggiComunePartenza } from '@/features/preferenze/comunePartenza';
 import { trovaComune } from './comuni';
 
 /**
@@ -142,12 +143,21 @@ export function parametriRicerca(
 
 const CHIAVE = 'noxa-filtri-scopri';
 
+/**
+ * Filtri di partenza di una scheda nuova: con un comune di partenza (preferenze, solo sul
+ * dispositivo) le distanze si misurano da lì, senza escludere nessuna serata.
+ */
+export function filtriDiPartenza(): Filtri {
+  const comune = leggiComunePartenza();
+  return comune ? { ...FILTRI_INIZIALI, dove: { tipo: 'comune', comune } } : FILTRI_INIZIALI;
+}
+
 export function leggiFiltriSalvati(): Filtri {
   try {
     const testo = window.sessionStorage.getItem(CHIAVE);
-    if (!testo) return FILTRI_INIZIALI;
+    if (!testo) return filtriDiPartenza();
     const esito = SchemaFiltri.safeParse(JSON.parse(testo));
-    if (!esito.success) return FILTRI_INIZIALI;
+    if (!esito.success) return filtriDiPartenza();
     // Una data scelta che è già passata torna a "stasera".
     const filtri = esito.data;
     if (filtri.quando.tipo === 'data' && dataIso(filtri.quando.data) < dataIso(serataInCorso())) {
@@ -155,7 +165,16 @@ export function leggiFiltriSalvati(): Filtri {
     }
     return filtri;
   } catch {
-    return FILTRI_INIZIALI;
+    return filtriDiPartenza();
+  }
+}
+
+/** Dopo un cambio delle preferenze Scopri riparte dai filtri di partenza. */
+export function dimenticaFiltri(): void {
+  try {
+    window.sessionStorage.removeItem(CHIAVE);
+  } catch {
+    // Niente da dimenticare.
   }
 }
 

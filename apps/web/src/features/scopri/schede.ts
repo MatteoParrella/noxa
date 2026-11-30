@@ -43,7 +43,9 @@ export function datiScheda(
   evento: EventoElenco,
   link: Record<string, string> | undefined,
   nomiGeneri: Record<string, string>,
+  opzioni: { nuova?: boolean } = {},
 ): DatiSchedaEvento {
+  const nuova = (opzioni.nuova ?? false) && evento.stato !== 'annullato';
   const giorno = giornoBreve(daIso(evento.data_serata));
   const eta = etichettaEta(evento.eta_minima, evento.eta_minima_dichiarata);
   const quando = `${giorno} · ${orario(evento.inizio, evento.fine)}`;
@@ -63,6 +65,7 @@ export function datiScheda(
       // Il nome del link sostituisce il contenuto: dentro c'è tutto quello che la scheda mostra.
       altro: [
         ...(annullato ? [messaggi.scopri.annullato] : []),
+        ...(nuova ? [messaggi.scopri.nuova] : []),
         ...meta,
         ...(amici ? [amici] : []),
       ],
@@ -77,6 +80,7 @@ export function datiScheda(
     generi: evento.generi_evento.slice(0, 2).map((codice) => nomeGenere(nomiGeneri, codice)),
     meta,
     annullato,
+    nuova,
     copertina: copertina(evento, link),
   };
 }

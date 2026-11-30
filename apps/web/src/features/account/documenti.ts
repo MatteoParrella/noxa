@@ -23,6 +23,7 @@ export const PERCORSI = {
   recupero: '/accesso/password/',
   nuovaPassword: '/accesso/nuova-password/',
   sicurezza: '/sicurezza/',
+  preferenze: '/preferenze/',
   termini: '/termini/',
   privacy: '/privacy/',
   home: '/scopri/',

@@ -1,7 +1,14 @@
 'use client';
 
 import type { UseQueryResult } from '@tanstack/react-query';
-import { CircleAlert, CloudOff, SlidersHorizontal } from 'lucide-react';
+import {
+  CalendarHeart,
+  ChevronRight,
+  CircleAlert,
+  CloudOff,
+  SlidersHorizontal,
+} from 'lucide-react';
+import Link from 'next/link';
 import { useMemo, type ReactNode } from 'react';
 import { AmiciPartecipano } from '@/components/ui/AmiciPartecipano';
 import { Icona } from '@/components/ui/Icona';
@@ -15,6 +22,7 @@ import { messaggi } from '@/lib/messaggi/it';
 import type { EventoElenco } from './api';
 import { useCopertine, useNomiGeneri } from './dati';
 import { perSerata, testoAmici } from './formato';
+import { eNuova, ordinaPerPreferiti, traPreferiti } from './novita';
 import { datiScheda } from './schede';
 
 const testi = messaggi.scopri;
@@ -30,6 +38,12 @@ type Props = {
   /** Con il filtro "solo eventi con amici" la fila in cima ripeterebbe l'elenco. */
   soloAmici?: boolean;
   onTogliFiltri: () => void;
+  /** Generi preferiti: le loro serate vengono prima dentro ogni serata (iterazione 13). */
+  preferiti?: readonly string[];
+  /** Visita precedente a Scopri, letta sul dispositivo: dopo questa una serata è «Nuova». */
+  riferimentoNovita?: number | null;
+  /** Il collegamento al weekend di Noxa non serve quando si guarda già il weekend. */
+  conWeekend?: boolean;
 };
 
 /** Schede mostrate al massimo nella fila "Con i tuoi amici". */
@@ -67,8 +81,14 @@ export function ElencoEventi({
   conFiltri,
   soloAmici = false,
   onTogliFiltri,
+  preferiti = [],
+  riferimentoNovita = null,
+  conWeekend = false,
 }: Props) {
-  const elenco = eventi.data ?? [];
+  const elenco = useMemo(
+    () => ordinaPerPreferiti(eventi.data ?? [], preferiti),
+    [eventi.data, preferiti],
+  );
   const copertine = useCopertine(
     elenco.map((evento) => ({ tipo: evento.copertina_tipo, path: evento.copertina_path })),
   );
@@ -156,8 +176,36 @@ export function ElencoEventi({
   );
   const mostraConAmici = !soloAmici && conAmici.length > 0;
   let indice = 0;
+  const conPreferiti =
+    preferiti.length > 0 && elenco.some((evento) => traPreferiti(evento.generi_evento, preferiti));
+  const scheda = (evento: EventoElenco) => ({
+    ...datiScheda(evento, copertine.data, nomiGeneri, {
+      nuova: eNuova(evento.pubblicato_il, riferimentoNovita),
+    }),
+    amici: <RigaAmici evento={evento} />,
+  });
   return (
     <div className="pagina pb-6" aria-busy={eventi.isFetching}>
+      {conWeekend && (
+        <Link className="voce-profilo scopri-weekend" href="/scopri/weekend/">
+          <Icona icona={CalendarHeart} />
+          <span className="flex flex-col">
+            {testi.weekendLink.titolo}
+            <span className="t-didascalia">{testi.weekendLink.testo}</span>
+          </span>
+          <span className="valore">
+            <Icona icona={ChevronRight} dimensione="s" />
+          </span>
+        </Link>
+      )}
+      {conPreferiti && (
+        <p className="t-didascalia m-0 pt-3">
+          {testi.ordinePreferiti}{' '}
+          <Link className="link-in-testo" href="/profilo/preferenze/">
+            {testi.cambiaPreferenze}
+          </Link>
+        </p>
+      )}
       {mostraConAmici && (
         <section className="con-amici" aria-labelledby="con-i-tuoi-amici">
           <div className="etichetta-riga scopri-sezione">
@@ -168,12 +216,7 @@ export function ElencoEventi({
           <ul className="con-amici-fila">
             {conAmici.slice(0, MASSIMO_CON_AMICI).map((evento) => (
               <li key={evento.id}>
-                <SchedaAmici
-                  dati={{
-                    ...datiScheda(evento, copertine.data, nomiGeneri),
-                    amici: <RigaAmici evento={evento} />,
-                  }}
-                />
+                <SchedaAmici dati={scheda(evento)} />
               </li>
             ))}
           </ul>
@@ -188,10 +231,7 @@ export function ElencoEventi({
           </div>
           <ul className="elenco-serata m-0 list-none p-0">
             {serata.eventi.map((evento, numero) => {
-              const dati = {
-                ...datiScheda(evento, copertine.data, nomiGeneri),
-                amici: <RigaAmici evento={evento} />,
-              };
+              const dati = scheda(evento);
               const inEvidenza = posizione === 0 && numero === 0;
               return (
                 <Rivela
@@ -238,9 +278,14 @@ export function StatoElenco({
   );
 }
 
-export function ScheletroElenco() {
+/** Scheletro dell'elenco; `inPagina` quando sta già dentro un contenitore `.pagina`. */
+export function ScheletroElenco({ inPagina = false }: { inPagina?: boolean }) {
   return (
-    <div className="pagina flex flex-col gap-4 pt-4" role="status" aria-live="polite">
+    <div
+      className={inPagina ? 'flex flex-col gap-4 pt-4' : 'pagina flex flex-col gap-4 pt-4'}
+      role="status"
+      aria-live="polite"
+    >
       <span className="sr-only">{testi.caricamento}</span>
       <span className="scheletro h-3 w-28" aria-hidden="true" />
       <span className="scheletro scheletro-evidenza" aria-hidden="true" />

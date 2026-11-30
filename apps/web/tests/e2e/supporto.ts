@@ -206,7 +206,8 @@ export type Endpoint =
   | 'riepiloghi_leggi'
   | 'rigenera_mio_riepilogo'
   | 'cerca_eventi_pubblici'
-  | 'generi_pubblici';
+  | 'generi_pubblici'
+  | 'miei_locali_diario';
 
 type Risposta = { stato: number; corpo?: unknown } | 'rete';
 
@@ -443,6 +444,8 @@ export function eventoDiProva(dati: {
   amici?: Array<{ id: string; nome_visualizzato: string; stato: 'partecipo' | 'interessato' }>;
   mia?: 'interessato' | 'partecipo' | null;
   distanza?: number | null;
+  /** Prima pubblicazione (iterazione 13, «Nuova»): di base molto prima dei test. */
+  pubblicato?: string | null;
 }) {
   const giorno = dati.giorno ?? serataDiProva();
   const fine = dati.fine ?? '04:00';
@@ -470,6 +473,7 @@ export function eventoDiProva(dati: {
     amici_interessati: (dati.amici ?? []).filter((a) => a.stato === 'interessato').length,
     amici: dati.amici ?? [],
     mia_partecipazione: dati.mia ?? null,
+    pubblicato_il: dati.pubblicato === undefined ? '2026-10-01T10:00:00Z' : dati.pubblicato,
   };
 }
 
@@ -993,6 +997,11 @@ export class SupabaseSimulato {
   profiliVisibili: PersonaProva[] = Object.values(PERSONE);
   /** Impostazione del check-in in Privacy e dati (R-30: spenta di default). */
   checkinAbilitato = false;
+  /** Preferenze di Scopri (iterazione 13), aggiornate dalle PATCH su profili_privati. */
+  generiPreferiti: string[] = [];
+  notificaWeekend = false;
+  /** Righe di `miei_locali_diario` (vuoto per default). */
+  localiDiario: unknown[] = [];
   /** Il proprio check-in attivo, come lo restituisce PostgREST, o null. */
   mioCheckin: unknown = null;
   /** Check-in attivi ricevuti dagli amici (la RLS reale decide quali). */
@@ -1134,6 +1143,8 @@ export class SupabaseSimulato {
         };
       case 'cerca_eventi':
         return { stato: 200, corpo: EVENTI_DI_PROVA };
+      case 'miei_locali_diario':
+        return { stato: 200, corpo: this.localiDiario };
       case 'dettaglio_evento':
         return {
           stato: 200,
@@ -1152,7 +1163,12 @@ export class SupabaseSimulato {
       case 'profili_privati_leggi':
         return {
           stato: 200,
-          corpo: { partecipazioni_visibili: true, checkin_abilitato: this.checkinAbilitato },
+          corpo: {
+            partecipazioni_visibili: true,
+            checkin_abilitato: this.checkinAbilitato,
+            generi_preferiti: this.generiPreferiti,
+            notifica_weekend: this.notificaWeekend,
+          },
         };
       case 'partecipazioni_crea':
         return { stato: 201 };
@@ -1358,6 +1374,16 @@ export class SupabaseSimulato {
 
   /** Come il database: la partecipazione salvata torna nel dettaglio successivo. */
   private ricordaPartecipazione(endpoint: Endpoint, corpo: unknown) {
+    if (endpoint === 'profili_privati') {
+      const preferenze = (corpo ?? {}) as {
+        generi_preferiti?: string[];
+        notifica_weekend?: boolean;
+      };
+      if (preferenze.generi_preferiti)
+        this.generiPreferiti = [...preferenze.generi_preferiti].sort();
+      if (preferenze.notifica_weekend !== undefined)
+        this.notificaWeekend = preferenze.notifica_weekend;
+    }
     const dati = (corpo ?? {}) as { stato?: string; visibile_agli_amici?: boolean };
     if (endpoint === 'partecipazioni_elimina') this.partecipazione = null;
     if (endpoint === 'partecipazioni_crea' || endpoint === 'partecipazioni_aggiorna') {
@@ -1498,6 +1524,7 @@ export class SupabaseSimulato {
       'rigenera_mio_riepilogo',
       'cerca_eventi_pubblici',
       'generi_pubblici',
+      'miei_locali_diario',
     ];
     if (rpc && rpcSimulate.includes(rpc)) return rpc as Endpoint;
     if (percorso.startsWith('/storage/v1/object/sign/') && metodo === 'POST')

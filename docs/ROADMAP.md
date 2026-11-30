@@ -493,7 +493,9 @@ Ogni iterazione ha:
     ATM non esiste (resta il link alla versione inglese);
   - scadenza delle sessioni dei moderatori quando il piano di Supabase la consente;
   - correzioni del penetration test, test di carico, DPIA e testi legali definitivi (D-07,
-    D-21);
+    D-21); la nuova versione dell'informativa nomina anche i dati nati con l'iterazione 13
+    (generi preferiti e notifica del weekend sul server; comune di partenza e ultima visita
+    solo sul telefono), già descritti in SAFETY_PRIVACY.md §10;
   - prove reali del ritorno sicuro e delle notifiche (criterio 1 della Fase 2);
   - account Apple Developer e pubblicazione su App Store se D-13 si chiude prima del lancio, come
     proposto il 2026-11-24;

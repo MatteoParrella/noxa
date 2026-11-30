@@ -197,6 +197,22 @@ e cancellazioni dirette su `partecipazioni_evento` (aggiornamento ottimistico, "
 toast); la mappa raggruppa per locale gli stessi risultati dell'elenco (MapLibre con
 raggruppamento della sorgente GeoJSON e segnaposto HTML con un nome accessibile).
 
+Dall'iterazione 13 la personalizzazione resta divisa tra server e telefono:
+
+- **sul server**, in `profili_privati` (solo il titolare, R-05): i generi preferiti, scelti
+  dopo l'onboarding (`/preferenze/`) o in Profilo › Preferenze, e la notifica del weekend;
+- **sul telefono** (`localStorage`): il comune di partenza, che diventa il filtro «comune» di
+  una scheda nuova senza raggio, e la data dell'ultima visita a Scopri (R-33).
+
+L'app ordina i risultati di `cerca_eventi` mettendo prima, dentro ogni serata, gli eventi dei
+generi preferiti, e mostra «Nuova» quando `pubblicato_il` è successiva alla visita
+precedente; «Sorprendimi» sceglie a caso tra i risultati già filtrati. La pagina
+`/scopri/weekend/` chiama `cerca_eventi` sul weekend e sceglie sul telefono fino a 8 serate
+(generi preferiti, poi amici, al massimo due per locale). Il job `notifica-weekend` (§5.4)
+non sceglie serate: verifica solo che ce ne sia almeno una visibile. «Aggiungi al calendario»
+genera il file `.ics` sul telefono (`src/lib/calendario.ts`) e lo passa al foglio di
+condivisione o allo scaricamento, senza servizi esterni.
+
 ### 4.3 Serata di gruppo in tempo reale
 
 ```mermaid
@@ -383,6 +399,9 @@ sequenceDiagram
   testi di altre persone sulla schermata di blocco.
 - Il permesso del sistema si chiede solo dopo il tocco su "Attiva"; su iPhone il Web Push
   funziona solo con Noxa aggiunta alla schermata Home, e l'app mostra i due passi.
+- Dall'iterazione 13 il job `notifica-weekend` di `pg_cron` (giovedì, 16 e 17 UTC) crea
+  `weekend_pronto` alle 18 di Roma per chi l'ha attivata e ha almeno una serata del weekend
+  visibile, al massimo una ogni 6 giorni (R-43); la notifica porta a `/scopri/weekend/`.
 - I dispositivi scaduti (404, 410 dal servizio push) si tolgono all'invio; all'uscita
   dall'account l'app toglie il proprio; quelli non usati da 90 giorni li cancella
   `applica_conservazione`.
@@ -486,9 +505,9 @@ Componenti e flussi coinvolti da ogni funzionalità del [PRD](PRD.md). Le tabell
 
 | Funzionalità | Componenti | Flusso o sezione |
 |---|---|---|
-| F-01 Elenco eventi con filtri | App (`features/scopri`), RPC `cerca_eventi` | §4.2 |
+| F-01 Elenco eventi con filtri | App (`features/scopri`, `features/preferenze`), RPC `cerca_eventi`; generi preferiti in `profili_privati`, comune di partenza e ultima visita sul telefono | §4.2 |
 | F-02 Mappa | App (MapLibre + Protomaps), bucket `mappe` | §3.1, §4.2, ADR-0016 |
-| F-03 Dettaglio evento | App (`/evento?id=`), RPC `dettaglio_evento`, Storage (`immagini-locali`, `flyer-pubblicati`) | §3.1, §4.2 |
+| F-03 Dettaglio evento | App (`/evento?id=`), RPC `dettaglio_evento`, Storage (`immagini-locali`, `flyer-pubblicati`); file `.ics` generato sul telefono | §3.1, §4.2 |
 | F-04 Amici che partecipano | RPC `cerca_eventi` e `dettaglio_evento` (amici visibili per la RLS) | §4.2 |
 | F-05 Interessato / Partecipo | App, PostgREST su `partecipazioni_evento` | §3.2, §4.2 |
 | F-06 Caricamento flyer | App (fotocamera Capacitor), Storage, worker `flyer`, Claude API | §4.5, EVENT_INGESTION.md §5 |
@@ -504,11 +523,11 @@ Componenti e flussi coinvolti da ogni funzionalità del [PRD](PRD.md). Le tabell
 | F-20 Check-in | App, RPC `fai_checkin` e `suggerimenti_checkin`, avvisi su `vivi:<utente>` | §5.3 |
 | F-21 Ritorno sicuro | App nativa (servizio in primo piano), Realtime Broadcast con avvisi senza dati, `pg_cron`, `invia-push` (Web Push e FCM) | §4.4, ADR-0006, ADR-0027, ADR-0028 |
 | F-23 Non hai un passaggio? | App: elenco letto dalla tabella `servizi_trasporto` (RLS con l'età), link `tel:` e link esterni; nessun servizio di terze parti nell'app | ADR-0034 |
-| F-22 Notifiche push | Nella Fase 1 campanella e `/notifiche/` con Realtime; dall'iterazione 9 Web Push con l'Edge Function `invia-push` (FCM con l'app Android, ADR-0027; APNs con iOS, D-13) | §5.4, ADR-0026 |
-| F-30 Tracker | App (offline con coda di scritture) | §5.5 |
+| F-22 Notifiche push | Nella Fase 1 campanella e `/notifiche/` con Realtime; dall'iterazione 9 Web Push con l'Edge Function `invia-push` (FCM con l'app Android, ADR-0027; APNs con iOS, D-13); dall'iterazione 13 la pagina `/scopri/weekend/` e il job `notifica-weekend` | §4.2, §5.4, ADR-0026 |
+| F-30 Tracker | App (offline con coda di scritture); mappa dei tuoi locali con la RPC `miei_locali_diario` | §5.5 |
 | F-31 Statistiche | RPC `mie_statistiche` (security invoker, RLS del diario), cache sul dispositivo per l'offline | §3.2 |
 | F-32 Badge | Funzione SQL `private.assegna_badge()` con `pg_cron` | §3.2 |
-| F-33 Wrapped | Funzione SQL `private.genera_riepiloghi()` con `pg_cron`, RPC `rigenera_mio_riepilogo`, App: schede disegnate su canvas (lo stesso disegno per lo schermo e per l'immagine 1080 × 1920), condivise con il foglio di sistema o scaricate; nessun caricamento sul server | §3.2 |
+| F-33 Wrapped | Funzione SQL `private.genera_riepiloghi()` con `pg_cron`, RPC `rigenera_mio_riepilogo`, App: schede disegnate su canvas (lo stesso disegno per lo schermo e per l'immagine 1080 × 1920), condivise con il foglio di sistema o scaricate; nessun caricamento sul server; dall'iterazione 13 il dominio `noxanight.it` come testo (R-42) | §3.2 |
 | F-40 Moderazione | App (area `/moderazione/` con navigazione propria, attivazione e codice TOTP, accesso di 8 ore; `src/features/moderazione/`), RPC di moderazione con registro delle azioni; code di flyer, segnalazioni e reclami con avviso delle urgenti | §4.5, §4.6, §5.1, SAFETY_PRIVACY.md §11, DATA_MODEL.md §5.10 |
 | F-41 Diritti privacy | RPC `esporta_miei_dati`, `elimina_mio_account`; Edge Function `elimina-account` | §3.2 |
 | F-42 Impostazioni di privacy | App | §3.1 |

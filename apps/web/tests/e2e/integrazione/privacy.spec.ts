@@ -67,6 +67,10 @@ async function nuovoAccount(page: Page, prefisso: string) {
   await page.getByRole('button', { name: 'Avanti' }).click();
   await page.getByRole('button', { name: 'Avanti' }).click();
   await page.getByRole('button', { name: 'Ho capito, iniziamo' }).click();
+  // Le due domande sulle preferenze si saltano (iterazione 13).
+  await expect(page).toHaveURL(/\/preferenze\/$/);
+  await page.getByRole('button', { name: 'Salta' }).click();
+  await page.getByRole('button', { name: 'Salta' }).click();
   await expect(page).toHaveURL(/\/scopri\/$/);
   return { email };
 }

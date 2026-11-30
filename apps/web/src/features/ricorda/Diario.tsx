@@ -1,6 +1,15 @@
 'use client';
 
-import { BookOpen, Lock, Plus, RefreshCw, TriangleAlert } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronRight,
+  Lock,
+  MapPinned,
+  Plus,
+  RefreshCw,
+  Search,
+  TriangleAlert,
+} from 'lucide-react';
 import Link from 'next/link';
 import { GruppoAvatar } from '@/components/ui/Avatar';
 import { Icona } from '@/components/ui/Icona';
@@ -9,6 +18,7 @@ import { Caricamento, ElencoVuoto, ErroreConAzione } from '@/components/ui/Stati
 import { messaggi } from '@/lib/messaggi/it';
 import { perMese, type VoceMostrata } from './coda';
 import { useDiario } from './dati';
+import { useMieiLocali } from './dati-anno';
 import { LinkRiepiloghi, TesseraAnno } from './Riepiloghi';
 import { conChi, luogoVoce, partiData, titoloMese, titoloVoce } from './formato';
 
@@ -37,6 +47,7 @@ export function Diario() {
           {testi.area.aggiungi}
         </Link>
       </div>
+      <LinkMappaLocali />
       <Contenuto diario={diario} />
       <LinkRiepiloghi />
     </div>
@@ -67,7 +78,16 @@ function Contenuto({ diario }: { diario: ReturnType<typeof useDiario> }) {
   if (diario.voci.length === 0) {
     return (
       <div className="pt-6">
-        <ElencoVuoto icona={BookOpen} titolo={testi.area.vuoto.titolo}>
+        <ElencoVuoto
+          icona={BookOpen}
+          titolo={testi.area.vuoto.titolo}
+          azione={
+            <Link className="btn btn-secondario" href="/scopri/">
+              <Icona icona={Search} dimensione="s" />
+              {testi.area.vuoto.azione}
+            </Link>
+          }
+        >
           {testi.area.vuoto.testo}
         </ElencoVuoto>
       </div>
@@ -145,5 +165,22 @@ export function BadgeSincronizzazione({ errore = false }: { errore?: boolean }) 
       <Icona icona={errore ? TriangleAlert : RefreshCw} />
       {testi.sincronizzazione.badge}
     </span>
+  );
+}
+
+/** Riga che porta alla mappa dei tuoi locali, solo quando ce n'è almeno uno (iterazione 13). */
+function LinkMappaLocali() {
+  const locali = useMieiLocali();
+  if (!locali.data || locali.data.length === 0) return null;
+  return (
+    <Link className="ri-link-locali" href="/ricorda/locali/">
+      <Icona icona={MapPinned} />
+      <span className="flex flex-col">
+        {testi.locali.riga}
+        <span className="t-didascalia">{testi.locali.rigaDettaglio(locali.data.length)}</span>
+      </span>
+      <EtichettaPrivato />
+      <Icona icona={ChevronRight} dimensione="s" />
+    </Link>
   );
 }

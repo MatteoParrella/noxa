@@ -37,7 +37,11 @@ test.describe('onboarding di sicurezza', () => {
       await verificaAccessibilita(page);
       supabase.account = { ...ACCOUNT_DI_PROVA, onboarding_completato: true };
       await page.getByRole('button', { name: 'Ho capito, iniziamo' }).click();
-      await expect(page).toHaveURL(/\/scopri\/$/);
+      // Poi le due domande saltabili sulle preferenze (iterazione 13).
+      await expect(page).toHaveURL(/\/preferenze\/$/);
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Che musica ti piace?' }),
+      ).toBeVisible();
       expect(supabase.chiamate('profili_privati')).toHaveLength(1);
     });
   }

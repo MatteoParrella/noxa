@@ -1,7 +1,16 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Award, ChevronRight, Flag, LockKeyhole, Pencil, ShieldCheck, Users } from 'lucide-react';
+import {
+  Award,
+  ChevronRight,
+  Flag,
+  LockKeyhole,
+  Pencil,
+  ShieldCheck,
+  SlidersHorizontal,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { Avatar } from '@/components/ui/Avatar';
 import { Contatore } from '@/components/ui/Badge';
@@ -13,6 +22,7 @@ import { PulsanteEsci } from '@/features/account/PulsanteEsci';
 import { useMioAccount, useSessione } from '@/features/account/sessione';
 import { leggiMieiRuoli } from '@/features/moderazione/api';
 import { useBadge } from '@/features/ricorda/dati-anno';
+import { usePreferenze } from '@/features/preferenze/dati';
 import { EtichettaPrivato } from '@/features/ricorda/Diario';
 import { messaggi } from '@/lib/messaggi/it';
 import { useAmici, useMioAvatar } from './dati';
@@ -26,6 +36,7 @@ export function MioProfilo() {
   const mioAvatar = useMioAvatar();
   // La bacheca è solo nel proprio profilo: il profilo visto dagli amici non la mostra (F-32).
   const badge = useBadge();
+  const preferenze = usePreferenze();
   const richieste = amici.data?.ricevute.length ?? 0;
   const utenteId = sessione.stato === 'presente' ? sessione.utenteId : null;
   // La voce compare solo a chi ha un ruolo; l'area chiede comunque i due fattori (R-06).
@@ -74,6 +85,18 @@ export function MioProfilo() {
               {richieste > 0 && (
                 <Contatore valore={richieste} descrizione={testi.richieste(richieste)} />
               )}
+              <Icona icona={ChevronRight} dimensione="s" />
+            </span>
+          </Link>
+          <Link className="voce-profilo" href="/profilo/preferenze/">
+            <Icona icona={SlidersHorizontal} />
+            <span className="flex flex-col">
+              {messaggi.preferenze.riga}
+              <span className="t-didascalia">
+                {messaggi.preferenze.rigaDettaglio(preferenze.data?.generi_preferiti.length ?? 0)}
+              </span>
+            </span>
+            <span className="valore">
               <Icona icona={ChevronRight} dimensione="s" />
             </span>
           </Link>

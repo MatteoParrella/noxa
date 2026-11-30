@@ -54,6 +54,8 @@ const SchemaEvento = z.object({
   amici_interessati: z.number().int(),
   amici: z.array(SchemaAmico),
   mia_partecipazione: SchemaStatoPartecipazione.nullable(),
+  /** Prima pubblicazione, per l'etichetta «Nuova» (iterazione 13). */
+  pubblicato_il: z.string().nullable(),
 });
 export type EventoElenco = z.infer<typeof SchemaEvento>;
 
@@ -80,6 +82,7 @@ const SchemaDettaglio = SchemaEvento.omit({
   distanza_m: true,
   amici_partecipano: true,
   amici_interessati: true,
+  pubblicato_il: true,
 }).extend({
   descrizione: z.string().nullable(),
   artisti: z.array(z.string()),

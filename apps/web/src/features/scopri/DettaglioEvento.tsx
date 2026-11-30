@@ -24,7 +24,9 @@ import {
 } from '@/components/ui/SelettorePartecipazione';
 import { useToast } from '@/components/ui/Toast';
 import { useIo } from '@/features/amici/dati';
+import { PulsanteCalendario } from '@/components/ui/PulsanteCalendario';
 import { urlPubblicoApp } from '@/lib/ambiente';
+import type { VoceCalendario } from '@/lib/calendario';
 import { useOnline } from '@/lib/connessione';
 import { daIso } from '@/lib/date';
 import { classi } from '@/lib/classi';
@@ -392,6 +394,11 @@ function Scheda({ io, dati, online }: { io: string; dati: Dati; online: boolean 
               {...(!online ? { nota: testi.offlineAzioni } : {})}
             />
           )}
+          {!annullato && !passato && dati.mia_partecipazione && (
+            <div>
+              <PulsanteCalendario voce={() => voceCalendarioEvento(dati)} />
+            </div>
+          )}
           <dl className="dati m-0">
             <dt>{testi.dove}</dt>
             <dd>
@@ -519,4 +526,33 @@ function Scheda({ io, dati, online }: { io: string; dati: Dati; online: boolean 
       )}
     </article>
   );
+}
+
+/** Durata di una serata senza orario di fine, come in `cerca_eventi`. */
+const DURATA_PREDEFINITA_MS = 6 * 60 * 60 * 1000;
+
+/** Voce di calendario dell'evento: solo dati del catalogo e il link alla pagina di Noxa. */
+export function voceCalendarioEvento(dati: {
+  id: string;
+  titolo: string;
+  inizio: string;
+  fine: string | null;
+  locale_nome: string;
+  locale_indirizzo: string;
+  locale_comune: string;
+}): VoceCalendario {
+  const url = `${urlPubblicoApp()}/evento/?id=${dati.id}`;
+  const inizio = new Date(dati.inizio);
+  return {
+    uid: `evento-${dati.id}@noxanight.it`,
+    titolo: dati.titolo,
+    quando: {
+      tipo: 'orario',
+      inizio,
+      fine: dati.fine ? new Date(dati.fine) : new Date(inizio.getTime() + DURATA_PREDEFINITA_MS),
+    },
+    luogo: `${dati.locale_nome}, ${dati.locale_indirizzo}, ${dati.locale_comune}`,
+    descrizione: messaggi.calendario.descrizioneEvento(url),
+    url,
+  };
 }

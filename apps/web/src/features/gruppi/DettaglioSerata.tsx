@@ -32,6 +32,7 @@ import { Icona } from '@/components/ui/Icona';
 import { MenuAzioni, type VoceMenu } from '@/components/ui/MenuAzioni';
 import { Pillole } from '@/components/ui/Pillole';
 import { Pulsante } from '@/components/ui/Pulsante';
+import { PulsanteCalendario } from '@/components/ui/PulsanteCalendario';
 import { Segmenti } from '@/components/ui/Segmenti';
 import { Caricamento, ElencoVuoto, ErroreConAzione } from '@/components/ui/Stati';
 import { useToast } from '@/components/ui/Toast';
@@ -40,7 +41,10 @@ import { FoglioPassaggio } from '@/features/passaggio/FoglioPassaggio';
 import { useCopertine } from '@/features/scopri/dati';
 import { dominio, etichettaEta, ora, orario } from '@/features/scopri/formato';
 import { copertina } from '@/features/scopri/schede';
+import { urlPubblicoApp } from '@/lib/ambiente';
+import type { VoceCalendario } from '@/lib/calendario';
 import { useOnline } from '@/lib/connessione';
+import { daIso } from '@/lib/date';
 import { ErroreValidazione } from '@/lib/errori';
 import { useRiscontro } from '@/components/ui/Riscontro';
 import { messaggi } from '@/lib/messaggi/it';
@@ -344,6 +348,11 @@ function Serata({ io, dati }: { io: string; dati: Dati }) {
             )}
           </span>
         </p>
+        {!sola && mio?.risposta !== 'no' && (
+          <div className="pt-1">
+            <PulsanteCalendario voce={() => voceCalendarioSerata(dati)} />
+          </div>
+        )}
       </div>
 
       {!online && <Avviso tipo="info">{testi.offline}</Avviso>}
@@ -797,4 +806,59 @@ function ApriPassaggio() {
       <FoglioPassaggio aperto={aperto} onChiudi={() => setAperto(false)} />
     </>
   );
+}
+
+/**
+ * Voce di calendario della serata di gruppo: con un evento, i suoi orari e il locale; senza,
+ * il giorno (o l'ora del ritrovo sull'ora del telefono). Nessun nome, nessun titolo o luogo
+ * scritto dai membri: solo «Serata di gruppo» e il link alla pagina in Noxa.
+ */
+export function voceCalendarioSerata(dati: {
+  id: string;
+  data_serata: string;
+  ora_ritrovo: string | null;
+  evento: {
+    titolo: string;
+    inizio: string;
+    fine: string | null;
+    locale_nome: string;
+    locale_comune: string;
+  } | null;
+}): VoceCalendario {
+  const url = `${urlPubblicoApp()}/serata/?id=${dati.id}`;
+  const base = {
+    uid: `serata-${dati.id}@noxanight.it`,
+    descrizione: messaggi.calendario.descrizioneSerata(url),
+    url,
+  };
+  if (dati.evento) {
+    const inizio = new Date(dati.evento.inizio);
+    return {
+      ...base,
+      titolo: `${dati.evento.titolo} · ${messaggi.calendario.serataGruppo}`,
+      quando: {
+        tipo: 'orario',
+        inizio,
+        fine: dati.evento.fine
+          ? new Date(dati.evento.fine)
+          : new Date(inizio.getTime() + 6 * 60 * 60 * 1000),
+      },
+      luogo: `${dati.evento.locale_nome}, ${dati.evento.locale_comune}`,
+    };
+  }
+  const giorno = daIso(dati.data_serata);
+  const [ore, minuti] = (dati.ora_ritrovo ?? '').split(':').map(Number);
+  if (ore === undefined || minuti === undefined || Number.isNaN(ore) || Number.isNaN(minuti)) {
+    return {
+      ...base,
+      titolo: messaggi.calendario.serataGruppo,
+      quando: { tipo: 'giorno', giorno },
+    };
+  }
+  const inizio = new Date(giorno.anno, giorno.mese - 1, giorno.giorno, ore, minuti);
+  return {
+    ...base,
+    titolo: messaggi.calendario.serataGruppo,
+    quando: { tipo: 'orario', inizio, fine: new Date(inizio.getTime() + 4 * 60 * 60 * 1000) },
+  };
 }

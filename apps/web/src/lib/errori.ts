@@ -71,6 +71,7 @@ export const CODICI_DATABASE = {
   NX061: 'troppi_ritorni_oggi',
   NX062: 'riepilogo_non_disponibile',
   NX063: 'riepilogo_gia_aggiornato',
+  NX064: 'genere_sconosciuto',
 } as const;
 
 export type CodiceDatabase = (typeof CODICI_DATABASE)[keyof typeof CODICI_DATABASE];

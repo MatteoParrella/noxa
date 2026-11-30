@@ -151,7 +151,19 @@ test('registrazione, verifica dell’email, onboarding, uscita e nuovo accesso',
   await page.getByRole('button', { name: 'Avanti' }).click();
   await page.getByRole('button', { name: 'Avanti' }).click();
   await page.getByRole('button', { name: 'Ho capito, iniziamo' }).click();
+
+  // Preferenze (iterazione 13): i generi vanno nel database con la RLS del titolare.
+  await expect(page).toHaveURL(/\/preferenze\/$/);
+  await page.getByRole('button', { name: 'techno' }).click();
+  await page.getByRole('button', { name: 'Avanti' }).click();
+  await page.getByLabel('Comune di partenza').selectOption('Monza');
+  await page.getByRole('button', { name: 'Vai a Scopri' }).click();
   await expect(page).toHaveURL(/\/scopri\/$/);
+  await page.goto('/profilo/preferenze/');
+  await expect(page.getByRole('button', { name: 'techno' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   await page.goto('/profilo/');
   await page.getByRole('button', { name: 'Esci dall’account' }).click();
