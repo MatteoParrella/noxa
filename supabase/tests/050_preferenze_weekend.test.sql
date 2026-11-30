@@ -4,7 +4,7 @@
 -- al massimo una alla settimana), R-64 (esportazione). Funzioni: verifica_generi_preferiti,
 -- serate_weekend_visibili, notifica_weekend, togli_notifica_weekend, imposta_pubblicato_il.
 begin;
-select plan(75);
+select plan(82);
 
 -- ---------------------------------------------------------------------------------------------
 -- Preferenze: ogni età del seed legge e cambia solo le proprie (R-05)
@@ -28,6 +28,19 @@ select results_eq(
                        where utente_id = tests.id('adulto_21') returning 1)
      select count(*)::integer from cambiati $$,
   $$ values (0) $$, 'minore_14: non cambia le preferenze di adulto_21');
+select tests.autentica_come('moderatore_senza_mfa');
+select is(
+  (select notifica_weekend from public.profili_privati where utente_id = tests.id('moderatore_senza_mfa')), false,
+  'moderatore_senza_mfa: la notifica del weekend è disattivata di default');
+select is_empty(
+  $$ select 1 from public.profili_privati where utente_id = tests.id('minore_14') $$,
+  'moderatore_senza_mfa: non vede le preferenze di minore_14');
+select results_eq(
+  $$ with cambiati as (update public.profili_privati set generi_preferiti = '{latino}'
+                       where utente_id = tests.id('minore_14') returning 1)
+     select count(*)::integer from cambiati $$,
+  $$ values (0) $$, 'moderatore_senza_mfa: non cambia le preferenze di minore_14');
+
 select tests.autentica_come('minore_15');
 select is(
   (select notifica_weekend from public.profili_privati where utente_id = tests.id('minore_15')), false,
@@ -315,12 +328,24 @@ select results_eq(
 select tests.autentica_come('minore_14');
 select is_empty($$ select 1 from public.miei_locali_diario() $$,
   'minore_14: non vede i locali del diario di altri');
+select tests.autentica_come('minore_15');
+select is_empty($$ select 1 from public.miei_locali_diario() $$,
+  'minore_15: non vede i locali del diario di altri');
+select tests.autentica_come('minore_16');
+select is_empty($$ select 1 from public.miei_locali_diario() $$,
+  'minore_16: non vede i locali del diario di altri');
+select tests.autentica_come('adulto_18');
+select is_empty($$ select 1 from public.miei_locali_diario() $$,
+  'adulto_18: non vede i locali del diario di altri');
+select tests.autentica_come('moderatore_senza_mfa');
+select is_empty($$ select 1 from public.miei_locali_diario() $$,
+  'R-69: moderatore_senza_mfa non vede i locali del diario di altri');
 select tests.autentica_come('adulto_21');
 select is_empty($$ select 1 from public.miei_locali_diario() $$,
   'adulto_21: non vede i locali del diario di altri');
 select tests.autentica_come('moderatore');
 select is_empty($$ select 1 from public.miei_locali_diario() $$,
-  'moderatore: non vede i locali del diario di altri');
+  'R-69: moderatore non vede i locali del diario di altri');
 select tests.esci();
 select is_empty(
   $$ select 1 from information_schema.role_routine_grants
