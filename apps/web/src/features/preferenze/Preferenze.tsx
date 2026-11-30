@@ -70,10 +70,8 @@ export function Preferenze() {
       </Entra>
 
       <Entra indice={2}>
-        <section className="flex flex-col gap-3" aria-labelledby="pref-comune">
-          <h2 id="pref-comune" className="etichetta m-0">
-            {testi.comune}
-          </h2>
+        {/* L'etichetta del menu fa da titolo: niente intestazione doppia. */}
+        <section className="flex flex-col gap-3">
           <SceltaComune
             comune={comune}
             aiuto={testi.comuneAiuto}

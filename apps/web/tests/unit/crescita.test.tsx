@@ -364,7 +364,7 @@ describe('dominio nel Wrapped (R-42)', () => {
 
   it('il dominio è scritto come testo accanto al marchio, senza link né indirizzi', () => {
     for (const tipo of ['copertina', 'chiusura'] as const) {
-      const scritti = testiDisegnati({ tipo, fondo: 'sfondo' } as SchedaWrapped);
+      const scritti = testiDisegnati({ tipo, fondo: 'sfondo' } as unknown as SchedaWrapped);
       expect(scritti, tipo).toContain(DOMINIO);
       expect(scritti.join(' '), tipo).not.toMatch(/https?:|www\.|@|\?/);
     }

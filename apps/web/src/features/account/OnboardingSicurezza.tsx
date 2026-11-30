@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Avviso } from '@/components/ui/Avviso';
 import { IndicatorePunti } from '@/components/ui/Indicatori';
 import { Entra } from '@/components/ui/Movimento';
@@ -35,10 +35,12 @@ export function OnboardingSicurezza() {
   const testi = messaggi.onboarding;
 
   const giaCompletato = account.data?.onboarding_completato === true;
+  // Chi lo ha appena finito va alle preferenze, non in Scopri (iterazione 13).
+  const appenaFinito = useRef(false);
   useEffect(() => {
     if (sessione.stato === 'assente') router.replace(PERCORSI.benvenuto);
-    // Una sola volta: chi l'ha già visto (o lo ha appena finito) va nell'app.
-    else if (giaCompletato) router.replace(PERCORSI.home);
+    // Una sola volta: chi l'ha già visto va nell'app.
+    else if (giaCompletato && !appenaFinito.current) router.replace(PERCORSI.home);
   }, [sessione, giaCompletato, router]);
 
   const fine = useMutation({
@@ -47,6 +49,7 @@ export function OnboardingSicurezza() {
       await completaOnboarding(sessione.utenteId);
     },
     onSuccess: async () => {
+      appenaFinito.current = true;
       await client.invalidateQueries({ queryKey: [CHIAVE_ACCOUNT] });
       // Poi le due domande saltabili sui generi e sul comune (iterazione 13).
       router.replace(PERCORSI.preferenze);
