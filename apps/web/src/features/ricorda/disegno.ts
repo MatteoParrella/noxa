@@ -13,6 +13,12 @@ export const ALTEZZA = 1920;
 const U = LARGHEZZA / 100;
 
 const s = messaggi.ricorda.riepilogo.schede;
+
+/**
+ * Dominio di Noxa scritto accanto al marchio (iterazione 13): un testo uguale per tutti, non un
+ * link né un QR, senza nulla che identifichi la persona (R-42).
+ */
+export const DOMINIO = 'noxanight.it';
 const mesi = messaggi.ricorda.statistiche.mesi;
 const iniziali = messaggi.ricorda.statistiche.iniziali;
 const GIORNI = ['DOM', 'LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB'];
@@ -150,6 +156,9 @@ function piede(
   colore: string,
 ) {
   scrivi(ctx, 'noxa', SX, FONDO, { dim: 4.4 * U, peso: 700, colore, opacita: 0.8 });
+  imposta(ctx, { dim: 4.4 * U, peso: 700, colore });
+  const dopoMarchio = SX + ctx.measureText('noxa').width + 2.4 * U;
+  scrivi(ctx, DOMINIO, dopoMarchio, FONDO, { dim: 3.2 * U, mono: true, colore, opacita: 0.65 });
   scrivi(ctx, `${anno} · ${n}/${totale}`, DX, FONDO, {
     dim: 3.6 * U,
     peso: 500,
@@ -405,6 +414,13 @@ export function disegnaScheda(ctx: CanvasRenderingContext2D, contesto: Contesto)
       ctx.beginPath();
       ctx.arc(fine + 2.2 * U, FONDO - 1 * U, 1 * U, 0, Math.PI * 2);
       ctx.fill();
+      scrivi(ctx, DOMINIO, DX, FONDO, {
+        dim: 4 * U,
+        mono: true,
+        colore: t.testo,
+        allinea: 'right',
+        opacita: 0.8,
+      });
       break;
     }
   }
