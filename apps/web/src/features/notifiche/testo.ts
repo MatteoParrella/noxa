@@ -88,4 +88,5 @@ const LINK: Record<TipoNotifica, string> = {
   rimozione_gruppo: '/organizza/',
   badge_ottenuto: '/ricorda/badge/',
   riepilogo_pronto: '/ricorda/wrapped/',
+  weekend_pronto: '/scopri/weekend/',
 };

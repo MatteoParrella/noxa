@@ -21,6 +21,7 @@ export const TIPI_NOTIFICA = [
   'rimozione_gruppo',
   'badge_ottenuto',
   'riepilogo_pronto',
+  'weekend_pronto',
 ] as const;
 export type TipoNotifica = (typeof TIPI_NOTIFICA)[number];
 

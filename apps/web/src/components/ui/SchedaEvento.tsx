@@ -26,15 +26,18 @@ export type DatiSchedaEvento = {
   /** Distanza e prezzo minimo, solo se noti. */
   meta: string[];
   annullato?: boolean;
+  /** Pubblicata dopo l'ultima visita a Scopri (iterazione 13). */
+  nuova?: boolean;
   copertina: DatiCopertina;
   /** Riga "amici che partecipano" (AmiciPartecipano). */
   amici?: ReactNode;
 };
 
 function Etichette({ dati, conEta }: { dati: DatiSchedaEvento; conEta: boolean }) {
-  if (!dati.annullato && !conEta && dati.generi.length === 0) return null;
+  if (!dati.annullato && !dati.nuova && !conEta && dati.generi.length === 0) return null;
   return (
     <div className="rc-tag">
+      {dati.nuova && !dati.annullato && <Badge variante="accento">{messaggi.scopri.nuova}</Badge>}
       {dati.annullato && (
         <Badge variante="annullato">
           <Icona icona={X} dimensione="s" />

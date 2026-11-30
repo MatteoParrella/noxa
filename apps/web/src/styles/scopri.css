@@ -1016,3 +1016,8 @@
     padding: 0 0 var(--spazio-8);
   }
 }
+
+/* ---------- iterazione 13: weekend di Noxa e «Sorprendimi» ---------- */
+.scopri-weekend > .ico:first-child {
+  color: var(--colore-accento-testo);
+}

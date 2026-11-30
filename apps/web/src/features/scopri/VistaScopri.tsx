@@ -1,6 +1,7 @@
 'use client';
 
-import { CalendarDays, List, Map as MapIcon, SlidersHorizontal } from 'lucide-react';
+import { CalendarDays, List, Map as MapIcon, Shuffle, SlidersHorizontal } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { IntestazioneArea } from '@/components/guscio/IntestazioneArea';
 import { Contatore } from '@/components/ui/Badge';
@@ -13,6 +14,7 @@ import { classi } from '@/lib/classi';
 import { serataInCorso, type DataCalendario } from '@/lib/date';
 import { messaggi } from '@/lib/messaggi/it';
 import { Campanella } from '@/features/notifiche/Campanella';
+import { useGeneriPreferiti } from '@/features/preferenze/dati';
 import { useEventi, useNomiGeneri } from './dati';
 import { ElencoEventi } from './ElencoEventi';
 import {
@@ -27,6 +29,7 @@ import { FoglioData } from './FoglioData';
 import { FoglioFiltri } from './FoglioFiltri';
 import { dataFiltri, luogoIntestazione, riassuntoFiltri } from './formato';
 import { MappaEventi } from './MappaEventi';
+import { riferimentoNovita, sceltaACaso } from './novita';
 import { usePosizione } from './posizione';
 import { OPZIONI_QUANDO, valoreQuando } from './quando';
 
@@ -60,6 +63,10 @@ export function VistaScopri() {
   const [foglio, setFoglio] = useState<'filtri' | 'data' | null>(null);
   const { posizione, chiedi } = usePosizione();
   const nomiGeneri = useNomiGeneri();
+  const preferiti = useGeneriPreferiti();
+  const router = useRouter();
+  // Visita precedente, solo sul dispositivo: si legge dopo l'idratazione.
+  const riferimento = useMemo(() => (montato ? riferimentoNovita() : null), [montato]);
 
   // Dopo una riapertura la posizione non c'è più: si chiede di nuovo solo se l'utente l'aveva
   // scelta; se il telefono non la dà, si torna a tutta l'area.
@@ -87,6 +94,12 @@ export function VistaScopri() {
   }
 
   const attivi = filtriAttivi(filtri);
+  // «Lasciami sorprendere»: una serata a caso tra quelle filtrate, senza animazioni (R-43).
+  const sorpresa = () => {
+    const scelta = sceltaACaso(eventi.data ?? []);
+    if (scelta) router.push(`/evento/?id=${scelta.id}`);
+  };
+  const possoSorprendere = (eventi.data ?? []).some((evento) => evento.stato !== 'annullato');
 
   return (
     <div className="scopri-sito flex flex-col">
@@ -140,7 +153,22 @@ export function VistaScopri() {
               {testi.filtri}
               <Contatore valore={attivi} descrizione="" />
             </Pulsante>
-            <span className="t-corpo-s c-2 truncate">{riassuntoFiltri(filtri, nomiGeneri)}</span>
+            <span className="t-corpo-s c-2 min-w-0 flex-1 truncate">
+              {riassuntoFiltri(filtri, nomiGeneri)}
+            </span>
+            {vista === 'elenco' && (
+              <Pulsante
+                variante="secondario"
+                dimensione="s"
+                className="flex-none"
+                aria-label={testi.sorprendimiNome}
+                disabled={!possoSorprendere}
+                onClick={sorpresa}
+              >
+                <Icona icona={Shuffle} dimensione="s" />
+                {testi.sorprendimi}
+              </Pulsante>
+            )}
           </div>
         </div>
       </Rivela>
@@ -154,6 +182,9 @@ export function VistaScopri() {
             conFiltri={attivi > 0}
             soloAmici={filtri.soloAmici}
             onTogliFiltri={() => applica({ ...FILTRI_INIZIALI, quando: filtri.quando })}
+            preferiti={preferiti}
+            riferimentoNovita={riferimento}
+            conWeekend={filtri.quando.tipo !== 'weekend'}
           />
         </div>
       )}

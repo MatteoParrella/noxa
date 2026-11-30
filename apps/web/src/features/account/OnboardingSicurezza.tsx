@@ -48,7 +48,8 @@ export function OnboardingSicurezza() {
     },
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: [CHIAVE_ACCOUNT] });
-      router.replace(PERCORSI.home);
+      // Poi le due domande saltabili sui generi e sul comune (iterazione 13).
+      router.replace(PERCORSI.preferenze);
     },
   });
 

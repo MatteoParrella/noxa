@@ -307,6 +307,47 @@ export const messaggi = {
     ],
   },
 
+  /** Preferenze di Scopri (iterazione 13): generi sul server, comune solo sul dispositivo. */
+  preferenze: {
+    ingresso: {
+      passoAccessibile: (n: number) => `Domanda ${n} di 2`,
+      generi: {
+        etichetta: 'Per te · 1 di 2',
+        titolo: 'Che musica ti piace?',
+        testo: 'Le serate di questi generi le vedi per prime. Puoi sceglierne quanti vuoi.',
+      },
+      comune: {
+        etichetta: 'Per te · 2 di 2',
+        titolo: 'Da dove parti di solito?',
+        testo:
+          'Le distanze si misurano dal centro del comune. Resta solo su questo telefono, non lo salviamo noi.',
+      },
+      avanti: 'Avanti',
+      fine: 'Vai a Scopri',
+      salta: 'Salta',
+      dopo: 'Puoi cambiarle quando vuoi da Profilo.',
+    },
+    pagina: {
+      titolo: 'Preferenze',
+      sottotitolo: 'Profilo',
+      generi: 'Generi preferiti',
+      generiAiuto: 'In Scopri le serate di questi generi vengono prima delle altre.',
+      comune: 'Comune di partenza',
+      comuneAiuto: 'Solo su questo telefono: le distanze partono dal centro del comune.',
+      nessunComune: 'Nessuno',
+      weekend: 'Il weekend di Noxa',
+      weekendTitolo: 'Avvisami il giovedì',
+      weekendAiuto:
+        'Una notifica alle 18 con le serate da venerdì a domenica. Al massimo una a settimana.',
+      salvate: 'Preferenze salvate',
+      errore: 'Non siamo riusciti a salvare. Riprova.',
+      offline: 'Sei offline: le preferenze si cambiano con la rete.',
+    },
+    riga: 'Preferenze',
+    rigaDettaglio: (generi: number) =>
+      generi === 0 ? 'Generi e comune' : generi === 1 ? '1 genere' : `${generi} generi`,
+  },
+
   nuoviTermini: {
     aggiornamento: 'Aggiornamento · in vigore dal',
     titolo: 'Abbiamo aggiornato termini e informativa',
@@ -543,6 +584,34 @@ export const messaggi = {
     caricamento: 'Carico gli eventi',
     soloVisibili: 'Vedi solo gli eventi a cui puoi entrare.',
     annullato: 'Annullato',
+    /** Iterazione 13: novità dall'ultima visita, scelta a caso, ordine per i generi preferiti. */
+    nuova: 'Nuova',
+    sorprendimi: 'Sorprendimi',
+    sorprendimiNome: 'Sorprendimi: apri una serata a caso tra quelle in elenco',
+    ordinePreferiti: 'Prima le serate dei tuoi generi.',
+    cambiaPreferenze: 'Cambia',
+    weekendLink: {
+      titolo: 'Il weekend di Noxa',
+      testo: 'Fino a 8 serate da venerdì a domenica, scelte per i tuoi generi',
+    },
+    weekendPagina: {
+      titolo: 'Il weekend di Noxa',
+      sottotitolo: 'Scopri',
+      perTe: 'Scelte tra le serate che puoi vedere: prima i tuoi generi, poi quelle con i tuoi amici, al massimo due per locale.',
+      senzaGeneri:
+        'Scelte tra le serate che puoi vedere: prima quelle con i tuoi amici, al massimo due per locale. Con i tuoi generi la scelta è più tua.',
+      scegliGeneri: 'Scegli i generi',
+      tutte: 'Tutte le serate del weekend',
+      vuoto: {
+        titolo: 'Ancora nessuna serata nel weekend',
+        testo: 'I locali pubblicano spesso a metà settimana. Riguarda giovedì.',
+      },
+      notifica: 'Avvisami il giovedì alle 18',
+      notificaAiuto: 'Una sola notifica a settimana, con le serate del weekend. Puoi spegnerla quando vuoi.',
+      notificaAttivata: 'Ti avvisiamo giovedì alle 18',
+      notificaSpenta: 'Notifica del weekend spenta',
+      notificaErrore: 'Non siamo riusciti a salvare. Riprova.',
+    },
     amici: {
       vanno: (nomi: string[], altri: number) => {
         const elenco =
@@ -932,6 +1001,7 @@ export const messaggi = {
       rimozione_gruppo: 'Non fai più parte di un gruppo.',
       badge_ottenuto: 'Hai un nuovo badge in Ricorda.',
       riepilogo_pronto: 'Il tuo riepilogo dell’anno è pronto in Ricorda.',
+      weekend_pronto: 'Il weekend di Noxa è pronto: le serate da venerdì a domenica.',
     } as const,
     /** Badge: il nome compare solo nell'app, mai nel testo push (F-22). */
     badge: {
