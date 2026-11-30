@@ -33,7 +33,7 @@ Iterazioni completate: 12 su 20.
 | 10 | completata con attese esterne | 2026-11-06 | 2026-11-06 | 2 | `iterazione-10-ritorno-sicuro` | Servizio in primo piano, posizioni lette con la RLS, aree solo sul telefono (ADR-0028); mancano il progetto Firebase, l'APK sul telefono e le 20 prove reali del criterio 1 della Fase 2 |
 | 11 | completata con attese esterne | 2026-11-19 | 2026-11-19 | 1 | `iterazione-11-statistiche-badge-wrapped` | Tavole preparate il 2026-11-18; mancano la migrazione in staging e produzione prima del 1° dicembre e la prova di «Salva immagine» su iPhone e nell'app Android |
 | 12 | completata con attese esterne | 2026-11-23 | 2026-11-23 | 2 | `iterazione-12-consolidamento` | Elenco pubblico delle serate sul sito (ADR-0036), D-18 e D-19 chiuse; mancano la chiave API di Brevo, le migrazioni in staging, le prove su telefoni reali e la scelta delle foto |
-| 13 | da iniziare | — | — | 0 | — | Piano di crescita del 2026-11-24: scoperta e abitudine |
+| 13 | in corso | 2026-11-30 | — | 0 | `iterazione-13-crescita-scoperta` | Piano di crescita del 2026-11-24: scoperta e abitudine |
 | 14 | da iniziare | — | — | 0 | — | Piano di crescita del 2026-11-24: amici e inviti (ADR-0037, D-22, D-23) |
 | 15 | da iniziare | — | — | 0 | — | Piano di crescita del 2026-11-24: sito e pagine per la ricerca (D-24) |
 | 16 | da iniziare | — | — | 0 | — | Piano di crescita del 2026-11-24: misure per i locali e per chi investe (D-25) |
@@ -1414,3 +1414,35 @@ otto schede del riepilogo (anche con il movimento ridotto), elenco dei riepilogh
 **Commit**: dal piano (`931c595`) al commit finale sul branch `iterazione-12-consolidamento`,
 dopo la divisione dell'iterazione (`2b1b082`).
 
+### Iterazione 13 — Crescita: scoperta e abitudine
+
+**Piano**
+- Perimetro (ROADMAP.md §5): prima parte del piano di crescita del 2026-11-24, solo funzioni
+  che non cambiano le regole di sicurezza. Il branch parte da `docs/piano-crescita` (PR #98,
+  non ancora unita in `main`), come per l'iterazione 12: la PR finale porta anche il piano.
+- Funzionalità: F-01 (preferiti per primi, «Nuova», «Lasciami sorprendere»), F-03 e F-14
+  («Aggiungi al calendario»), F-10 (preferenze all'ingresso e in Profilo), F-22 (il weekend di
+  Noxa e la sua notifica), F-30 (mappa dei tuoi locali, stato vuoto), F-11 e F-13 (stati vuoti
+  con un'azione), F-33 (dominio nell'immagine). Decisioni citate: nessuna.
+- Database:
+  - `profili_privati.generi_preferiti` (codici di `generi_musicali`, al massimo 11, verificati
+    da un trigger) e `profili_privati.notifica_weekend` (falso di default): stesse policy del
+    titolare, permessi di colonna, esportazione (R-64);
+  - `eventi.pubblicato_il`, impostata da un trigger alla prima pubblicazione, restituita da
+    `cerca_eventi` per «Nuova»;
+  - RPC `miei_locali_diario` (security invoker: la RLS del diario la limita al titolare);
+  - job `pg_cron` `notifica-weekend` (giovedì, 18 a Roma con l'ora legale) con
+    `private.notifica_weekend()`: notifica `weekend_pronto` con testo di sistema, al massimo
+    una ogni 6 giorni, solo a chi l'ha attivata e ha almeno una serata visibile (R-20, R-23).
+- App: domande dopo l'onboarding (`/preferenze/`), preferenze in Profilo, ordine di Scopri,
+  «Nuova» con l'ultima visita solo sul dispositivo, «Lasciami sorprendere», pagina
+  `/scopri/weekend/`, file `.ics` generato sul dispositivo, stati vuoti con un'azione, mappa dei
+  locali in Ricorda con l'elenco come alternativa, dominio nel Wrapped. Comune di partenza solo
+  in `localStorage` (R-33).
+- Schermate: tavole di Claude in `design/F-01-crescita-scoperta/` (brief e immagini degli stati
+  catturate dalla schermata implementata, come nell'iterazione 12).
+- Passi: migrazioni e pgTAP → tipi → testi push → app → test unitari ed e2e → tavole →
+  documenti → cicli di revisione e `safety-review`.
+- Criteri: test unitari ed e2e delle nuove schermate, axe nei due temi, pgTAP sulle preferenze
+  per tutte le età del seed, `safety-review` con attenzione a R-33 e R-43, tutto online su
+  staging (dopo l'unione).
