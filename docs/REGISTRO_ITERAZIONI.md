@@ -16,7 +16,7 @@ Stati possibili:
 
 ## Riepilogo
 
-Iterazioni completate: 12 su 20.
+Iterazioni completate: 13 su 20.
 
 | N | Stato | Inizio | Fine | Cicli di revisione | Branch | Note |
 |---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ Iterazioni completate: 12 su 20.
 | 10 | completata con attese esterne | 2026-11-06 | 2026-11-06 | 2 | `iterazione-10-ritorno-sicuro` | Servizio in primo piano, posizioni lette con la RLS, aree solo sul telefono (ADR-0028); mancano il progetto Firebase, l'APK sul telefono e le 20 prove reali del criterio 1 della Fase 2 |
 | 11 | completata con attese esterne | 2026-11-19 | 2026-11-19 | 1 | `iterazione-11-statistiche-badge-wrapped` | Tavole preparate il 2026-11-18; mancano la migrazione in staging e produzione prima del 1° dicembre e la prova di «Salva immagine» su iPhone e nell'app Android |
 | 12 | completata con attese esterne | 2026-11-23 | 2026-11-23 | 2 | `iterazione-12-consolidamento` | Elenco pubblico delle serate sul sito (ADR-0036), D-18 e D-19 chiuse; mancano la chiave API di Brevo, le migrazioni in staging, le prove su telefoni reali e la scelta delle foto |
-| 13 | in corso | 2026-11-30 | — | 0 | `iterazione-13-crescita-scoperta` | Piano di crescita del 2026-11-24: scoperta e abitudine |
+| 13 | completata con attese esterne | 2026-11-30 | 2026-11-30 | 2 | `iterazione-13-crescita-scoperta` | Preferenze, «Nuova», «Sorprendimi», il weekend di Noxa con la notifica facoltativa, `.ics`, mappa dei tuoi locali; mancano l'unione, la pubblicazione su staging e le prove su telefoni reali |
 | 14 | da iniziare | — | — | 0 | — | Piano di crescita del 2026-11-24: amici e inviti (ADR-0037, D-22, D-23) |
 | 15 | da iniziare | — | — | 0 | — | Piano di crescita del 2026-11-24: sito e pagine per la ricerca (D-24) |
 | 16 | da iniziare | — | — | 0 | — | Piano di crescita del 2026-11-24: misure per i locali e per chi investe (D-25) |
@@ -1446,3 +1446,70 @@ dopo la divisione dell'iterazione (`2b1b082`).
 - Criteri: test unitari ed e2e delle nuove schermate, axe nei due temi, pgTAP sulle preferenze
   per tutte le età del seed, `safety-review` con attenzione a R-33 e R-43, tutto online su
   staging (dopo l'unione).
+
+**Cicli di revisione**
+- Ciclo 1: controlli automatici, e2e su quattro browser, rilettura del diff. Trovati e
+  corretti: dopo «Ho capito, iniziamo» l'onboarding tornava in Scopri invece di aprire le
+  preferenze (l'effetto «già completato» vinceva sul reindirizzamento) → riferimento
+  `appenaFinito` in `OnboardingSicurezza`; il job del weekend scriveva `creata_il = now()` e il
+  limite dei 6 giorni non valeva con l'ora passata da fuori → `creata_il = adesso`;
+  `miei_locali_diario` univa anche gli eventi, inutile perché il trigger del diario copia già
+  il locale → solo `serate_tracker.locale_id`; nella pagina Preferenze il comune aveva un
+  titolo doppio (regione e etichetta con lo stesso nome) → resta solo l'etichetta del menu;
+  `next build` controlla anche i test e rifiutava un cast nei test unitari → corretto; test
+  della mappa troppo stretto sul tempo dell'inquadratura → attesa di 15 secondi; su WebKit il
+  test delle preferenze leggeva la ricerca prima che partisse → attesa con `expect.poll`.
+- Ciclo 2: `safety-review`. Trovato: nei pgTAP mancavano `moderatore_senza_mfa` per le
+  preferenze e quattro utenti del seed per `miei_locali_diario` → aggiunti 7 casi; gli e2e
+  di integrazione si aspettavano Scopri dopo l'onboarding → ora passano dalle preferenze e
+  provano il salvataggio reale dei generi con la RLS. Nessun altro problema.
+
+**Test**
+- pgTAP: 1529 su 1529 (`050_preferenze_weekend`: 82 casi).
+- Unitari dell'app: 207 su 207 (`crescita.test.tsx`: 26).
+- e2e con Supabase simulato: Chromium mobile e desktop 525 su 526, l'unico errore è il
+  test offline del diario (installazione del service worker sotto carico), verde in tre
+  ripetizioni isolate; WebKit (iPhone) sulle specifiche toccate (crescita, Scopri, Ricorda,
+  sicurezza, notifiche, amici, gruppi): 102 su 103 più uno saltato per scelta, l'errore era
+  una lettura anticipata nel test, corretta e verde in due ripetizioni su WebKit, Chromium e
+  Firefox; `crescita.spec.ts` e `sicurezza.spec.ts` verdi su Firefox. In WSL i due browser
+  insieme con tre processi vanno in timeout di avvio: si provano uno alla volta.
+- e2e con Supabase locale: 14 su 14.
+- Worker: 359 unitari e 4 di integrazione, Ruff e mypy puliti.
+- `verifica_documentazione.py` e `verifica_migrazioni.py`: nessun problema.
+
+**Safety review — iterazione 13 (F-01, F-03, F-10, F-11, F-14, F-22, F-30, F-33)**
+
+Esito: SUPERATA
+
+| Dato | Chi lo vede | Regole |
+|---|---|---|
+| `profili_privati.generi_preferiti`, `notifica_weekend` | solo il titolare (policy esistenti di `profili_privati`) | R-05, R-64 |
+| comune di partenza, ultima visita a Scopri | solo il telefono (`localStorage`) | R-33 |
+| `eventi.pubblicato_il` | chi vede l'evento (`cerca_eventi`, invoker) | R-20, R-23 |
+| notifica `weekend_pronto` (`dati.settimana`) | il destinatario | R-43 |
+| `miei_locali_diario` (locali e conteggi del proprio diario) | solo il titolare | F-30, R-69 |
+| file `.ics` | resta sul telefono | R-42 |
+
+Superfici di contatto: nessuna nuova. La pagina del weekend mostra gli amici che vanno a una
+serata con la stessa RLS di Scopri (R-67); la notifica, il file `.ics` e il Wrapped non
+contengono nomi di altre persone.
+
+| Sezione | Esito | Evidenza |
+|---|---|---|
+| A. Autorizzazione | SÌ | nessuna tabella nuova; colonne con i permessi di colonna e le policy del titolare; funzioni `security definer` solo in `private` con `search_path = ''`; `050_preferenze_weekend` con tutte le età del seed e i due moderatori; nessuna `service_role` nell'app |
+| B. Contatti tra utenti | SÌ | nessuna ricerca né elenco di persone nuovo; testo push senza nomi (`push.test.ts`, `crescita.test.tsx`); `.ics` senza amici (`crescita.spec.ts`, «Aggiungi al calendario») |
+| C. Eventi e contenuti | SÌ | `serate_weekend_visibili` con età e alcol (`050`: 14, 15, 17 e 18 anni); `pubblicato_il` solo tramite `cerca_eventi`; R-43: notifica spenta di default, al massimo una ogni 6 giorni (`050`), «Sorprendimi» senza animazioni, ordine dichiarato; R-42: dominio come testo (`crescita.test.tsx`) |
+| D. Posizione | SÌ | il comune è un nome dell'elenco, nessuna coordinata salvata (`crescita.test.tsx`); la mappa dei locali non usa la posizione della persona |
+| E. Contenuti caricati | N/A | nessun contenuto caricato nuovo |
+| F. Privacy | SÌ | dati facoltativi e saltabili; SAFETY_PRIVACY.md §10 aggiornato; `esporta_miei_dati.preferenze` (`050`); cascata con l'account; nessun SDK nuovo; l'ordine per generi usa solo la scelta esplicita e resta sul telefono (nessuna profilazione); testi rivisti con la guida di tono |
+| G. Documentazione | SÌ | PRD, ARCHITECTURE, DATA_MODEL, SAFETY_PRIVACY (R-33, R-42, R-43, §10), ROADMAP; nessuna regola cambiata |
+
+**Attese esterne**
+- Unione della PR (con il piano di crescita della PR #98) e pubblicazione su staging: la
+  migrazione `20261130090000…090200` e la funzione `invia-push` con il testo del weekend.
+- Prova della notifica del weekend e di «Aggiungi al calendario» su telefoni reali (iPhone
+  con la PWA, Android).
+- La nuova versione dell'informativa che nomina i dati dell'iterazione è nell'iterazione 17.
+
+**Commit**: da `b98effb` al commit finale sul branch `iterazione-13-crescita-scoperta`.

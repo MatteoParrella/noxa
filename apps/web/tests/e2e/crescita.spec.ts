@@ -54,9 +54,10 @@ for (const tema of TEMI) {
       'Monza',
     );
     await expect(page.getByText('Monza').first()).toBeVisible();
-    const ricerca = supabase.chiamate('cerca_eventi').at(-1)?.corpo as Record<string, unknown>;
-    expect(ricerca.lat).toBeCloseTo(45.5845, 3);
-    expect(ricerca).not.toHaveProperty('raggio_km');
+    const ultima = () =>
+      supabase.chiamate('cerca_eventi').at(-1)?.corpo as Record<string, unknown> | undefined;
+    await expect.poll(() => ultima()?.lat).toBeCloseTo(45.5845, 3);
+    expect(ultima()).not.toHaveProperty('raggio_km');
     expect(supabase.chiamate('profili_privati')).toHaveLength(1);
   });
 }
